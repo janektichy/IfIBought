@@ -1,48 +1,100 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { getUnit } from '../models/appConfigModel';
 
-const FilterForm = ({ years, onFilterChange }) => {
+const FilterForm = ({
+  years,
+  onFilterChange,
+  defaultFilters,
+  onFilterUpdate,
+  onResetFilters
+}) => {
+  const { t } = useTranslation();
+  const unit = getUnit();
+
   return (
     <form className="filter-form" onSubmit={onFilterChange}>
       <div className="filter-section">
-        <h3 className="filter-title">Growth Between Years</h3>
+        <div className="filter-header">
+          <h3 className="filter-title">{t('filters.section1')}</h3>
+          <button
+            type="button"
+            className="reset-btn"
+            onClick={onResetFilters}
+            title={t('filters.reset')}
+          >
+            {t('filters.reset')}
+          </button>
+        </div>
+
         <div className="filter-row">
           <label>
-            Start Year:
-            <select name="startYear">
-              {years.map(year => (
+            {t('filters.startYear')}:
+            <select
+              name="startYear"
+              value={defaultFilters.startYear || ''}
+              onChange={(e) => onFilterUpdate('startYear', e.target.value)}
+            >
+              <option value="" disabled>{t('filters.startYear')}</option>
+              {years.map((year) => (
                 <option key={year} value={year}>{year}</option>
               ))}
             </select>
           </label>
 
           <label>
-            End Year:
-            <select name="endYear">
-              {years.map(year => (
+            {t('filters.endYear')}:
+            <select
+              name="endYear"
+              value={defaultFilters.endYear || ''}
+              onChange={(e) => onFilterUpdate('endYear', e.target.value)}
+            >
+              <option value="" disabled>{t('filters.endYear')}</option>
+              {years.map((year) => (
                 <option key={year} value={year}>{year}</option>
               ))}
             </select>
           </label>
 
           <label>
-            Invested Amount:
-            <input type="number" name="amount" min="0" placeholder="$" />
+            {t('filters.amount')}:
+            <input
+              type="number"
+              name="amount"
+              min="0"
+              placeholder={unit}
+              value={defaultFilters.amount || ''}
+              onChange={(e) => onFilterUpdate('amount', e.target.value)}
+            />
           </label>
 
-          <button type="submit" className="filter-btn">Apply</button>
+          <label>
+            {t('filters.monthlyInvestment')}:
+            <input
+              type="number"
+              name="monthlyInvestment"
+              min="0"
+              placeholder={unit}
+              value={defaultFilters.monthlyInvestment || ''}
+              onChange={(e) => onFilterUpdate('monthlyInvestment', e.target.value)}
+            />
+          </label>
+
+          <button type="submit" className="filter-btn">
+            {t('filters.apply')}
+          </button>
         </div>
       </div>
 
       <hr />
 
-      {/* Keep second mock section unchanged */}
       <div className="filter-section">
-        <h3 className="filter-title">Scenario 2</h3>
+        <h3 className="filter-title">{t('filters.section2')}</h3>
         <div className="filter-row">
-          <label>Label A: <input type="text" /></label>
-          <label>Label B: <input type="text" /></label>
-          <label>Label C: <input type="text" /></label>
-          <button className="filter-btn">Apply</button>
+          <label>Label A: <input type="text" disabled /></label>
+          <label>Label B: <input type="text" disabled /></label>
+          <label>Label C: <input type="text" disabled /></label>
+          <button className="filter-btn" disabled>{t('filters.apply')}</button>
         </div>
       </div>
     </form>

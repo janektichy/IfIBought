@@ -1,0 +1,25 @@
+{
+  "appTitle": "If I Bought",
+  "filters": {
+    "section1": "Dlouhodobá Investice",
+    "section2": "Scénáře Růstu",
+    "startYear": "Od roku",
+    "endYear": "Do roku",
+    "selectYearPre": "Vybrat",
+    "amount": "Investovaná Částka",
+    "monthlyInvestment": "Měsíční Vklad",
+    "apply": "Použít",
+    "reset": "Resetovat"
+  },
+  "overview": {
+    "startYear": "Od Roku",
+    "endYear": "Do Roku",
+    "initialAmount": "Počáteční Investice",
+    "finalAmount": "Finální Částka",
+    "avgGrowth": "Průměrný Roční Růst",
+    "totalGrowth": "Celkové Zhodnocení",
+    "empty": "Nebyly zadány žádné parametry",
+    "invested": "Celkem Investováno"
+  }
+}
+  

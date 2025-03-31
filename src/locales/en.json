@@ -1,0 +1,25 @@
+{
+  "appTitle": "If I Bought",
+  "filters": {
+    "section1": "Growth Between Years",
+    "section2": "Scenario 2",
+    "startYear": "Start Year",
+    "endYear": "End Year",
+    "selectYearPre": "Select",
+    "amount": "Invested Amount",
+    "monthlyInvestment": "Monthly Investment",
+    "apply": "Apply",
+    "reset": "Reset"
+  },
+  "overview": {
+    "startYear": "Start Year",
+    "endYear": "End Year",
+    "initialAmount": "Initial Amount",
+    "finalAmount": "Final Amount",
+    "avgGrowth": "Avg Yearly Growth",
+    "totalGrowth": "Total Growth",
+    "empty": "No data selected",
+    "invested": "Total Amount Invested"
+  }
+}
+  

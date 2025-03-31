@@ -1,8 +1,13 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { getUnit } from '../models/appConfigModel';
 
 const OverviewBox = ({ summary }) => {
+  const { t } = useTranslation();
+  const unit = getUnit();
+
   if (!summary) {
-    return <p style={{ opacity: 0.6 }}>No data selected</p>;
+    return <p style={{ opacity: 0.6 }}>{t('messages.noData')}</p>;
   }
 
   const {
@@ -11,37 +16,37 @@ const OverviewBox = ({ summary }) => {
     initialAmount,
     finalAmount,
     averageYearGrowth,
-    totalGrowthPercent,
+    totalGrowthPercent
   } = summary;
 
   return (
     <>
       <div className="overview-item">
-        <span>Start Year:</span>
+        <span>{t('overview.startYear')}:</span>
         <span>{startYear}</span>
       </div>
       <div className="overview-item">
-        <span>End Year:</span>
+        <span>{t('overview.endYear')}:</span>
         <span>{endYear}</span>
       </div>
       <div className="overview-item">
-        <span>Initial Amount:</span>
-        <span>${initialAmount.toLocaleString()}</span>
+        <span>{t('overview.invested')}:</span>
+        <span>{initialAmount.toLocaleString()} {unit}</span>
       </div>
       <div className="overview-item">
-        <span>Final Amount:</span>
-        <span className="green">${finalAmount.toLocaleString()}</span>
+        <span>{t('overview.finalAmount')}:</span>
+        <span className="green">{finalAmount.toLocaleString()} {unit}</span>
       </div>
       <div className="overview-item">
-        <span>Avg Yearly Growth:</span>
+        <span>{t('overview.avgGrowth')}:</span>
         <span className={averageYearGrowth >= 0 ? 'green' : 'red'}>
-          {averageYearGrowth}%
+          {averageYearGrowth.toFixed(2)}%
         </span>
       </div>
       <div className="overview-item">
-        <span>Total Growth:</span>
+        <span>{t('overview.totalGrowth')}:</span>
         <span className={totalGrowthPercent >= 0 ? 'green' : 'red'}>
-          {totalGrowthPercent}%
+          {totalGrowthPercent.toFixed(2)}%
         </span>
       </div>
     </>
