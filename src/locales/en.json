@@ -2,11 +2,13 @@
   "appTitle": "If I Bought",
   "filters": {
     "section1": "Growth Between Years",
-    "section2": "Scenario 2",
+    "section2": "Biggest possible profit/loss",
+    "section1Help": "Use the available parameters to see how a one-off and/or monthly investment would have grown between two selected years.",
+    "section2Help": "Use the available parameters to pick two years between which the app will search for the best or worst possible result for an investment over the chosen period length.",
     "startYear": "Start Year",
     "endYear": "End Year",
     "selectYearPre": "Select",
-    "amount": "Invested Amount",
+    "amount": "Initial Investment",
     "monthlyInvestment": "Monthly Investment",
     "apply": "Apply",
     "reset": "Reset"
@@ -20,6 +22,31 @@
     "totalGrowth": "Total Growth",
     "empty": "No data selected",
     "invested": "Total Amount Invested"
+  },
+  "scenario2": {
+    "title": "Best/Worst outcome possible",
+    "firstYear": "From Year",
+    "lastYear": "To Year",
+    "periodLength": "Period length (years)",
+    "modeLabel": "Rank by",
+    "profit": "Best outcome",
+    "loss": "Worst outcome",
+    "apply": "Search windows",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "validationYearRange": "Please enter a valid year range for Scenario 2.",
+    "validationInvestments": "Please enter at least one of initial or monthly investment for Scenario 2.",
+    "validationPeriodLength": "Please enter a valid period length for Scenario 2.",
+    "loading": "Loading Scenario 2…",
+    "noResults": "No matching periods found for the selected parameters."
+  },
+  "messages": {
+    "noData": "No data to display"
+  },
+  "assets": {
+    "label": "Asset",
+    "loading": "Loading data…",
+    "errorGeneric": "Unable to load data for the selected asset. Please try again later."
   }
 }
   

@@ -2,7 +2,9 @@
   "appTitle": "If I Bought",
   "filters": {
     "section1": "Dlouhodobá Investice",
-    "section2": "Scénáře Růstu",
+    "section2": "Největší možný zisk/ztráta",
+    "section1Help": "Pomocí dostupných parametrů zjistěte, jak by se jednorázová a/nebo měsíční investice zhodnotila mezi dvěma vybranými roky.",
+    "section2Help": "Pomocí dostupných parametrů vyberte dva roky, mezi kterými aplikace vyhledá nejlepší/nejhorší možný výsledek investičního období zvolené délky.",
     "startYear": "Od roku",
     "endYear": "Do roku",
     "selectYearPre": "Vybrat",
@@ -20,6 +22,31 @@
     "totalGrowth": "Celkové Zhodnocení",
     "empty": "Nebyly zadány žádné parametry",
     "invested": "Celkem Investováno"
+  },
+  "scenario2": {
+    "title": "Nejhorší/Nejlepší období",
+    "firstYear": "Od roku",
+    "lastYear": "Do roku",
+    "periodLength": "Délka období (roky)",
+    "modeLabel": "Hledat",
+    "profit": "Nejlepší",
+    "loss": "Nejhorší",
+    "apply": "Hledat období",
+    "collapse": "Skrýt",
+    "expand": "Zobrazit detail",
+    "validationYearRange": "Zadejte prosím platný rozsah let pro Scénář 2.",
+    "validationInvestments": "Zadejte prosím alespoň jednu hodnotu: počáteční nebo měsíční investici pro Scénář 2.",
+    "validationPeriodLength": "Zadejte prosím platnou délku období pro Scénář 2.",
+    "loading": "Načítám Scénář 2…",
+    "noResults": "Pro zadané parametry nebyla nalezena žádná období."
+  },
+  "messages": {
+    "noData": "Žádná data k zobrazení"
+  },
+  "assets": {
+    "label": "Aktivum",
+    "loading": "Načítám data…",
+    "errorGeneric": "Nepodařilo se načíst data pro vybrané aktivum. Zkuste to prosím později."
   }
 }
   
