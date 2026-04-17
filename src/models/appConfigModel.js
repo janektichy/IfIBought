@@ -27,7 +27,7 @@ export const loadAppConfig = () => {
       parsed.assetKey = DEFAULT_ASSET_KEY;
     }
     return parsed;
-  } catch (e) {
+  } catch {
     return { filters: { ...DEFAULT_FILTERS }, assetKey: DEFAULT_ASSET_KEY };
   }
 };

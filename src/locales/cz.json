@@ -11,6 +11,9 @@
     "amount": "Investovaná Částka",
     "monthlyInvestment": "Měsíční Vklad",
     "apply": "Použít",
+    "applying": "Používám...",
+    "collapseSection": "Skrýt",
+    "expandSection": "Rozbalit",
     "reset": "Resetovat"
   },
   "overview": {
@@ -44,6 +47,7 @@
     "noData": "Žádná data k zobrazení"
   },
   "assets": {
+    "selectionTitle": "Výběr aktiva",
     "label": "Aktivum",
     "loading": "Načítám data…",
     "errorGeneric": "Nepodařilo se načíst data pro vybrané aktivum. Zkuste to prosím později."

@@ -16,7 +16,11 @@ const ToolbarSelect = ({ value, options, onChange, renderButton, renderOption })
 
   return (
     <div className="toolbar-select" ref={ref}>
-      <button className="toolbar-select-btn" onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        className="toolbar-select-btn"
+        onClick={() => setOpen(!open)}
+      >
         {renderButton(value)}
       </button>
       {open && (
@@ -24,7 +28,11 @@ const ToolbarSelect = ({ value, options, onChange, renderButton, renderOption })
           {options.map((option) => (
             <div
               key={option.value}
-              className="toolbar-select-option"
+              className={
+                option.value === value
+                  ? 'toolbar-select-option selected'
+                  : 'toolbar-select-option'
+              }
               onClick={() => {
                 onChange(option.value);
                 setOpen(false);

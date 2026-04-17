@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import OverviewBox from './OverviewBox';
 import Chart from './Chart';
@@ -6,16 +6,68 @@ import Chart from './Chart';
 const ScenarioWindowResult = ({ index, summary, chartData }) => {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  const overviewRef = useRef(null);
+  const [overviewHeight, setOverviewHeight] = useState(null);
+  const [chartReplayVersion, setChartReplayVersion] = useState(0);
 
-  if (!summary) {
-    return null;
-  }
+  useEffect(() => {
+    if (!summary) {
+      return;
+    }
+    setChartReplayVersion((prev) => prev + 1);
+  }, [summary]);
+
+  useEffect(() => {
+    if (!expanded || !overviewRef.current) {
+      return;
+    }
+
+    const element = overviewRef.current;
+    const updateHeight = () => {
+      const nextHeight = element.offsetHeight;
+      setOverviewHeight((prev) => (prev === nextHeight ? prev : nextHeight));
+    };
+
+    updateHeight();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const resizeObserver = new ResizeObserver(() => {
+        updateHeight();
+      });
+      resizeObserver.observe(element);
+
+      return () => {
+        resizeObserver.disconnect();
+      };
+    }
+
+    window.addEventListener('resize', updateHeight);
+    return () => {
+      window.removeEventListener('resize', updateHeight);
+    };
+  }, [expanded, summary]);
 
   const {
     startYear,
     endYear,
     totalGrowthPercent
-  } = summary;
+  } = summary || {};
+
+  useEffect(() => {
+    if (!expanded) {
+      setOverviewHeight(null);
+    }
+  }, [expanded]);
+
+  useEffect(() => {
+    if (expanded) {
+      setChartReplayVersion((prev) => prev + 1);
+    }
+  }, [expanded]);
+
+  if (!summary) {
+    return null;
+  }
 
   const toggleExpanded = () => setExpanded((prev) => !prev);
 
@@ -49,11 +101,18 @@ const ScenarioWindowResult = ({ index, summary, chartData }) => {
 
       {expanded && (
         <div className="scenario-window-body">
-          <div className="overview-box scenario-window-overview">
-            <OverviewBox summary={summary} />
-          </div>
-          <div className="chart-container scenario-window-chart">
-            <Chart data={chartData} />
+          <div className="chart-box-content scenario-window-content">
+            <div
+              className="chart-container main-chart-container scenario-window-chart"
+              style={overviewHeight ? { height: `${overviewHeight}px` } : undefined}
+            >
+              {overviewHeight && (
+                <Chart data={chartData} key={`scenario-chart-${index}-${chartReplayVersion}`} />
+              )}
+            </div>
+            <div className="overview-box chart-side-overview scenario-window-overview" ref={overviewRef}>
+              <OverviewBox summary={summary} />
+            </div>
           </div>
         </div>
       )}

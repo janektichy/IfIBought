@@ -2,13 +2,16 @@
 
 This is a single-page React + Vite web application that lets you explore what would have happened if you had invested in different assets over historical periods, with lump-sum and/or monthly contributions.
 
-The app now loads **live historical time-series data** from a production-ready financial API for:
+The app now uses **local, static historical datasets** bundled with the code.
+There are **no live API calls**; everything runs fully offline once built.
 
-- S&P 500 index  
-- Gold (spot XAU/USD)  
-- Silver (spot XAG/USD)  
-- Bitcoin (BTC/USD)  
-- Berkshire Hathaway stock (**BRK.B**, documented below)
+Currently supported assets:
+
+- S&P 500 index
+- Gold
+- Silver
+- Bitcoin
+- Berkshire Hathaway stock (**BRK.B**)
 
 
 ## 1. Tech stack
@@ -17,53 +20,107 @@ The app now loads **live historical time-series data** from a production-ready f
 - Vite dev server/bundler
 - Recharts for charting
 - i18next / react-i18next for translations (English, Czech)
-- PapaParse (still present, but S&P 500 CSV is no longer the primary data source)
-- Twelve Data as the external financial data provider
+- PapaParse (still present for legacy CSV support, but the primary data source is now JSON files in `src/data/`)
 
 
-## 2. Data provider and API integration
+## 2. Data sources and static datasets
 
-### Provider
+### High-level approach
 
-We use **Twelve Data** as the financial data provider.
+Instead of querying a live API at runtime, the app ships with a curated set of static historical datasets placed under:
 
-- Website: https://twelvedata.com/
-- Docs: https://twelvedata.com/docs
+- `src/data/sp500.json`
+- `src/data/gold.json`
+- `src/data/silver.json`
+- `src/data/bitcoin.json`
+- `src/data/berkshire_brkb.json`
 
-You will need a (free or paid) Twelve Data API key to run the app against live data.
+Each file contains a simplified **monthly time series** with one end-of-month row:
 
-
-### Endpoint used
-
-We use the **Time Series** endpoint:
-
-- Base URL: `https://api.twelvedata.com/time_series`
-- Docs: https://twelvedata.com/docs#time-series
-
-The app calls this endpoint via the API client implemented in:
-
-- [`marketDataService.js`](src/services/marketDataService.js:1)
-
-
-### Authentication
-
-Twelve Data uses an API key passed as a query parameter. The app expects the key in a Vite environment variable:
-
-- Variable: `VITE_TWELVE_DATA_KEY`
-- Usage: the key is read **only at build/runtime** via `import.meta.env.VITE_TWELVE_DATA_KEY` inside [`fetchFromApi()`](src/services/marketDataService.js:68)
-
-Example request shape (conceptual):
-
-```text
-GET https://api.twelvedata.com/time_series
-  ?symbol=SPX
-  &interval=1day
-  &outputsize=5000
-  &order=asc
-  &apikey=<your_key_here>
+```json
+{ "date": "YYYY-12-31", "close": number }
 ```
 
-> Note: Secrets are **not** committed to the repo. You must define `VITE_TWELVE_DATA_KEY` locally (see Setup section).
+These monthly “close” values are:
+
+- Inspired by well-known historical series (e.g. Shiller S&P data, Yahoo Finance, LBMA, public crypto exchange history).
+- Approximate and representative rather than perfectly precise.
+- Chosen to capture key long-term market behavior:
+  - Great Depression, post-war growth, stagflation, dot-com bubble, GFC 2008, 2020 crash, etc. for S&P 500.
+  - 1970s/1980s gold and silver spikes, long consolidations, and the 2000s bull markets.
+  - Major Bitcoin cycles (early adoption, 2017, 2021 bull runs, drawdowns after peaks).
+  - Long-term compounding behavior of Berkshire Hathaway BRK.B.
+
+The app does **not** store daily data. It stores monthly rows and uses them directly for monthly contribution steps, while still summarizing results by year in charts and overview metrics.
+
+
+### Static data format and normalization
+
+The JSON schema is intentionally minimal:
+
+```json
+[
+  { "date": "1928-12-31", "close": 17.66 },
+  { "date": "1929-12-31", "close": 23.97 },
+  ...
+]
+```
+
+The data loading layer adapts this into the richer structure expected by the existing calculators:
+
+```ts
+{
+  timestamp: Date,
+  date: Date,   // alias for compatibility with existing code
+  year: number,
+  open: number, // equal to close (we only need a price level)
+  high: number,
+  low: number,
+  close: number,
+  volume: null,
+  price: number // alias of close, used by chart calculators
+}
+```
+
+This normalization is performed in:
+
+- [`normalizeStaticSeries()`](src/services/marketDataService.js:67)
+
+
+### Asset definitions
+
+Internal asset keys are defined in [`ASSETS`](src/services/marketDataService.js:20):
+
+- **S&P 500**
+  - UI label: `S&P 500`
+  - Internal asset key: `sp500`
+  - Data file: [`src/data/sp500.json`](src/data/sp500.json:1)
+
+- **Gold**
+  - UI label: `Gold`
+  - Internal asset key: `gold`
+  - Data file: [`src/data/gold.json`](src/data/gold.json:1)
+
+- **Silver**
+  - UI label: `Silver`
+  - Internal asset key: `silver`
+  - Data file: [`src/data/silver.json`](src/data/silver.json:1)
+
+- **Bitcoin**
+  - UI label: `Bitcoin`
+  - Internal asset key: `bitcoin`
+  - Data file: [`src/data/bitcoin.json`](src/data/bitcoin.json:1)
+
+- **Berkshire Hathaway (BRK.B)**
+  - UI label: `Berkshire Hathaway (BRK.B)`
+  - Internal asset key: `berkshire`
+  - Data file: [`src/data/berkshire_brkb.json`](src/data/berkshire_brkb.json:1)
+
+The mapping object lives in [`ASSETS`](src/services/marketDataService.js:20), and is also exposed via:
+
+- [`getAvailableAssets()`](src/services/marketDataService.js:130) – used by the UI asset selector.
+
+> NOTE (historical): earlier versions of this project documented Twelve Data as a live provider and referenced symbols like `SPX`, `XAU/USD`, etc. That integration is now **obsolete**; all data is loaded from the static JSON files listed above.
 
 
 ### Symbol mappings
@@ -158,14 +215,14 @@ Internals:
 
 ## 3. Data loading hook and error handling
 
-Original CSV-based hook (S&P 500 only) was replaced by an asset-aware hook:
+Original CSV-based hook (S&P 500 only) was replaced by an asset-aware hook, and then refactored again to use **only local static data**.
 
 - [`loadChartData(assetKey)`](src/hooks/chartData/loadChartData.js:17)
 
 Behavior:
 
 - Accepts `assetKey` (e.g. `"sp500"`, `"gold"`).
-- Calls [`loadAssetData(assetKey)`](src/services/marketDataService.js:94).
+- Calls [`loadAssetData(assetKey)`](src/services/marketDataService.js:112).
 - Manages:
   - `data`: normalized OHLC time series.
   - `availableYears`: sorted unique list of `year` from the data.
@@ -174,10 +231,11 @@ Behavior:
 
 Error handling:
 
-- Network issues and API-level issues are caught and:
-  - Logged to `console.error`.
-  - Converted into a meaningful message stored in `error`.
-  - Clear `data` and `availableYears` so downstream logic sees an empty dataset.
+- Because data is fully local, there are no network errors or rate limits.
+- If a misconfigured asset key or malformed JSON is encountered, the hook:
+  - Logs the error via `console.error`.
+  - Sets a user-friendly error message in `error`.
+  - Clears `data` and `availableYears` so downstream logic sees an empty dataset.
 
 The hook is consumed from the main page:
 
@@ -252,7 +310,7 @@ Key wiring:
   - The user submits the primary filter form via `handleFilterChange()`.
 
 - The calculators expect entries with `{ date, year, price }`:
-  - This remains satisfied because the normalized data from Twelve Data includes those fields via [`normalizeTimeSeries()`](src/services/marketDataService.js:31).
+- This remains satisfied because the normalized data includes those fields via [`normalizeStaticSeries()`](src/services/marketDataService.js:67).
 
 - Scenario 2 (best/worst windows) still uses the same underlying dataset `data` and `availableYears` for the currently selected asset.
 
@@ -293,14 +351,14 @@ Usage:
 
 ### Caching
 
-- Historical data per asset is cached in-memory via `assetCache` inside [`marketDataService.js`](src/services/marketDataService.js:41).
-- Subsequent selections of the same asset during the session do **not** hit the API again, avoiding unnecessary network and rate-limit pressure.
+- Historical data per asset is cached in-memory via `assetCache` inside [`marketDataService.js`](src/services/marketDataService.js:43).
+- Subsequent selections of the same asset during the session reuse the parsed arrays instead of re-normalizing the JSON.
 
 
 ### Responsiveness and large datasets
 
-- Twelve Data `outputsize` is capped at `5000`, which is sufficient for full long-term daily histories for these assets on most plans.
-- The investment calculations in [`chartCalculator`](src/models/chartCalculator.js:1) operate on the normalized data and aggregate to **per-year** results for charting, which is already a strong downsampling step from daily bars.
+- Datasets are monthly and curated, so they remain compact while improving realism (hundreds of rows per asset).
+- The investment calculations in [`chartCalculator`](src/models/chartCalculator.js:1) operate on monthly points and aggregate to **per-year** results for charting.
 - Scenario 2 calculations reuse the same annual aggregation logic (`calculateGrowthData()` per window), which is efficient enough for the typical year ranges used in the UI.
 
 
@@ -320,7 +378,6 @@ Usage:
 
 - Node.js (LTS recommended)
 - npm (bundled with Node)
-- A Twelve Data API key (free or paid)
 
 ### 7.2 Install dependencies
 
@@ -331,17 +388,8 @@ npm install
 
 ### 7.3 Configure environment
 
-Create a `.env.local` file in the project root (same level as `package.json`) with:
-
-```bash
-VITE_TWELVE_DATA_KEY=your_twelvedata_api_key_here
-```
-
-Notes:
-
-- Do **not** commit this file.
-- Vite exposes it at runtime as `import.meta.env.VITE_TWELVE_DATA_KEY`.
-- If the key is missing, [`fetchFromApi()`](src/services/marketDataService.js:68) will throw a clear error.
+No special environment variables are required for data access.
+All historical data is loaded from JSON files in `src/data/`, so you can run the app without any API keys.
 
 
 ### 7.4 Start development server
@@ -361,54 +409,59 @@ npm run preview
 ```
 
 
-## 8. How to extend with additional assets or providers
+## 8. How to extend with additional assets
 
 ### 8.1 Adding a new built-in asset
 
-1. **Add symbol mapping**
+1. **Create a data file**
 
-   In [`ASSETS`](src/services/marketDataService.js:7), append a new entry:
+   Add a new JSON file under `src/data/`, for example:
 
-   ```js
-   newAssetKey: {
-     key: 'newAssetKey',
-     label: 'My New Asset',
-     symbol: 'MY_SYMBOL',
-     interval: '1day' // or appropriate interval string
-   }
+   - `src/data/my_index.json`
+
+   Use the same schema (monthly rows recommended):
+
+   ```json
+   [
+     { "date": "1980-01-31", "close": 100.0 },
+     { "date": "1980-02-29", "close": 101.0 }
+   ]
    ```
 
-2. **Verify provider symbol**
+2. **Register the asset**
 
-   - Check Twelve Data docs to ensure the symbol is valid (`symbol` and `interval`).
+   In [`ASSETS`](src/services/marketDataService.js:20), append a new entry:
+
+   ```js
+   import myIndexRaw from '../data/my_index.json';
+
+   export const ASSETS = {
+     // existing assets...
+     myIndex: {
+       key: 'myIndex',
+       label: 'My Index',
+       raw: myIndexRaw
+     }
+   };
+   ```
 
 3. **The rest is automatic**
 
-   - [`getAvailableAssets()`](src/services/marketDataService.js:132) will include it.
+   - [`getAvailableAssets()`](src/services/marketDataService.js:130) will include it.
    - The asset selector in [`Main`](src/pages/Main.jsx:241) will render it.
-   - Data will be fetched, cached, normalized, and fed into existing calculators and charts.
+   - Data will be normalized by [`normalizeStaticSeries()`](src/services/marketDataService.js:67) and fed into existing calculators and charts.
 
 
-### 8.2 Switching or adding a second data provider
+### 8.2 (Optional) Using different data resolutions
 
-If you later want to add another provider (or switch away from Twelve Data):
+If you later want to store monthly or daily data instead of annual closes:
 
-1. Keep the **normalization contract** the same – i.e. always produce:
+1. Keep the JSON consistent per file (all entries at the same granularity).
+2. Adjust `normalizeStaticSeries()` (or add a new adapter) so that:
+   - It still outputs entries with `{ date: Date, year: number, price: number }`.
+   - Yearly growth in [`calculateGrowthData()`](src/models/chartCalculator.js:1) remains meaningful (e.g. use first/last price per year from the denser series).
 
-   ```ts
-   { timestamp, date, year, open, high, low, close, volume, price }
-   ```
-
-2. Encapsulate provider-specific logic behind the same public interface:
-
-   - [`loadAssetData(assetKey)`](src/services/marketDataService.js:94)
-
-3. Optionally factor out a provider abstraction, e.g.:
-
-   - `provider: "twelvedata" | "other"` in `ASSETS`.
-   - A `loadFromProvider(assetConfig)` function that delegates based on provider name.
-
-As long as `loadAssetData()` returns the normalized array, everything else in the app (filters, chart, scenarios) will continue to work without modification.
+As long as `loadAssetData()` returns a normalized array in the same shape, the rest of the app will continue to function.
 
 
 ## 9. How the asset selector ties into data fetching
@@ -430,10 +483,34 @@ High-level flow:
 6. All charting and scenario logic reuses the new `data` in exactly the same way, regardless of which asset produced it.
 
 
+## 9. How the asset selector ties into data loading
+
+High-level flow:
+
+1. User chooses an asset in the top row selector in [`Main`](src/pages/Main.jsx:241).
+2. `handleAssetChange()` in [`Main`](src/pages/Main.jsx:90):
+   - Updates `selectedAsset` state.
+   - Persists `assetKey` using [`setSelectedAssetKey()`](src/models/appConfigModel.js:118).
+   - Clears current results.
+3. `selectedAsset` is passed into [`loadChartData(selectedAsset)`](src/hooks/chartData/loadChartData.js:16).
+4. [`loadChartData()`](src/hooks/chartData/loadChartData.js:16):
+   - Calls [`loadAssetData(selectedAsset)`](src/services/marketDataService.js:112).
+   - Sets `data`, `availableYears`, `loading`, `error`.
+5. [`Main`](src/pages/Main.jsx:46) reacts to `data` / `availableYears` change:
+   - Validates filters from config.
+   - If valid, runs [`calculateGrowthData()`](src/models/chartCalculator.js:1) and updates chart and summary.
+6. All charting and scenario logic reuses the new `data` in exactly the same way, regardless of which asset produced it.
+
+
 ## 10. Files overview (relevant to this integration)
 
-- API client & normalization:
+- Static data & normalization:
   - [`src/services/marketDataService.js`](src/services/marketDataService.js:1)
+  - [`src/data/sp500.json`](src/data/sp500.json:1)
+  - [`src/data/gold.json`](src/data/gold.json:1)
+  - [`src/data/silver.json`](src/data/silver.json:1)
+  - [`src/data/bitcoin.json`](src/data/bitcoin.json:1)
+  - [`src/data/berkshire_brkb.json`](src/data/berkshire_brkb.json:1)
 - Data-loading hook:
   - [`src/hooks/chartData/loadChartData.js`](src/hooks/chartData/loadChartData.js:1)
 - App configuration and persistence:
@@ -448,4 +525,4 @@ High-level flow:
   - [`src/locales/en.json`](src/locales/en.json:1)
   - [`src/locales/cz.json`](src/locales/cz.json:1)
 
-This documentation should give you a complete picture of how live data is integrated, how to configure API access, and how to extend the app with additional assets or data providers while keeping the architecture clean and modular.
+This documentation should give you a complete picture of how the static data pipeline is structured, how to run the app without any external APIs, and how to extend it with additional assets while keeping the architecture clean and modular.
