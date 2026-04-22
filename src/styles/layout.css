@@ -545,11 +545,13 @@ input[type="number"] {
   color: #eff5ff;
 }
 
-.green {
+.green,
+.overview-item span.green {
   color: #97f2a5;
 }
 
-.red {
+.red,
+.overview-item span.red {
   color: #f18e8e;
 }
 

@@ -3,25 +3,7 @@ import { FaCog } from 'react-icons/fa';
 import { MdNightlight } from 'react-icons/md';
 import ToolbarSelect from './ToolbarSelect';
 import { useTranslation } from 'react-i18next';
-
-const unitOptions = [
-  { value: 'USD', label: 'USD' },
-  { value: 'EUR', label: 'EUR' },
-  { value: 'CZK', label: 'CZK' },
-];
-
-const languageOptions = [
-  {
-    value: 'en',
-    label: 'angličtina',
-    icon: 'https://hatscripts.github.io/circle-flags/flags/uk.svg'
-  },
-  {
-    value: 'cz',
-    label: 'čeština',
-    icon: 'https://hatscripts.github.io/circle-flags/flags/cz.svg'
-  }
-];
+import { UNIT_OPTIONS, LANGUAGE_OPTIONS } from '../config/toolbarConfig';
 
 const Toolbar = ({ onUnitChange }) => {
   const { t, i18n } = useTranslation();
@@ -48,17 +30,17 @@ const Toolbar = ({ onUnitChange }) => {
         <div className="toolbar-actions">
           <ToolbarSelect
             value={unit}
-            options={unitOptions}
+            options={UNIT_OPTIONS}
             onChange={handleUnitChange}
             renderButton={(val) => <span>{val}</span>}
             renderOption={(opt) => <span>{opt.label}</span>}
           />
           <ToolbarSelect
             value={language}
-            options={languageOptions}
+            options={LANGUAGE_OPTIONS}
             onChange={handleLanguageChange}
             renderButton={(val) => {
-              const selected = languageOptions.find(opt => opt.value === val);
+              const selected = LANGUAGE_OPTIONS.find(opt => opt.value === val);
               return (
                 <img
                   src={selected.icon}
@@ -78,8 +60,6 @@ const Toolbar = ({ onUnitChange }) => {
               </span>
             )}
           />
-          <button className="toolbar-btn"><FaCog /></button>
-          <button className="toolbar-btn"><MdNightlight /></button>
         </div>
       </div>
     </div>

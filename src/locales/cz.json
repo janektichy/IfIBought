@@ -3,8 +3,8 @@
   "filters": {
     "section1": "Dlouhodobá Investice",
     "section2": "Největší možný zisk/ztráta",
-    "section1Help": "Pomocí dostupných parametrů zjistěte, jak by se jednorázová a/nebo měsíční investice zhodnotila mezi dvěma vybranými roky.",
-    "section2Help": "Pomocí dostupných parametrů vyberte dva roky, mezi kterými aplikace vyhledá nejlepší/nejhorší možný výsledek investičního období zvolené délky.",
+    "section1Help": "Prozkoumejte jak by se jednorázová a/nebo měsíční investice zhodnotila mezi dvěma vybranými roky na reálných historických datech.",
+    "section2Help": "Vyberte dva roky a vyhledejte nejlepší/nejhorší výsledky investičního období zvolené délky.",
     "startYear": "Od roku",
     "endYear": "Do roku",
     "selectYearPre": "Vybrat",

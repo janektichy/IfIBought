@@ -35,7 +35,9 @@ const OverviewBox = ({ summary }) => {
       </div>
       <div className="overview-item">
         <span>{t('overview.finalAmount')}:</span>
-        <span className="green">{finalAmount.toLocaleString()} {unit}</span>
+        <span className={finalAmount >= initialAmount ? 'green' : 'red'}>
+          {finalAmount.toLocaleString()} {unit}
+        </span>
       </div>
       <div className="overview-item">
         <span>{t('overview.avgGrowth')}:</span>

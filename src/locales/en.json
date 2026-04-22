@@ -3,8 +3,8 @@
   "filters": {
     "section1": "Growth Between Years",
     "section2": "Biggest possible profit/loss",
-    "section1Help": "Use the available parameters to see how a one-off and/or monthly investment would have grown between two selected years.",
-    "section2Help": "Use the available parameters to pick two years between which the app will search for the best or worst possible result for an investment over the chosen period length.",
+    "section1Help": "Inspect portfolio growth of a selected asset on historical data.",
+    "section2Help": "Inspect the best and worse performing periods of a selected asset between two years.",
     "startYear": "Start Year",
     "endYear": "End Year",
     "selectYearPre": "Select",
